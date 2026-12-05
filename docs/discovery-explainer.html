@@ -1,0 +1,342 @@
+<title>¿Cómo se mide si una IA descubre?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: una columna de lectura (~42rem) con el mapa del recorrido arriba; cada paso es una sección,
+   y las figuras ocupan el ancho de la columna. Fuente: docs/discovery-explainer.html en essence-of-discovery. */
+:root {
+  --paper: #f4f6f9; --surface: #ffffff; --ink: #141a24; --muted: #59636f; --line: #d7dde6;
+  --accent: #3352c4; --accent-soft: #e6ebfa; --short: #0b7f62; --long: #a64d08; --cell: #141a24;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0e1219; --surface: #161c26; --ink: #e7ecf3; --muted: #9ba7b6; --line: #2a3341;
+  --accent: #8aa2ff; --accent-soft: #1c2742; --short: #45c9a1; --long: #f0a55e; --cell: #e7ecf3; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #0e1219; --surface: #161c26; --ink: #e7ecf3; --muted: #9ba7b6; --line: #2a3341;
+  --accent: #8aa2ff; --accent-soft: #1c2742; --short: #45c9a1; --long: #f0a55e; --cell: #e7ecf3; color-scheme: dark }
+
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.62; }
+.page { max-width: 42rem; margin: 0 auto; padding-block: 2.6rem 4.5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 2.8rem; }
+.page > * { min-width: 0; max-width: 100%; }
+header, section { display: flex; flex-direction: column; gap: 0.95rem; min-width: 0; }
+p, li, figcaption, blockquote { overflow-wrap: anywhere; }
+p, ul, ol, blockquote, figure { margin: 0; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 6.5vw, 2.75rem); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; line-height: 1.25; margin: 0.6rem 0 0; text-wrap: balance; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.5rem; }
+b { font-weight: 600; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lead { font-size: 1.12rem; color: var(--muted); }
+.status { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.95rem; }
+
+/* El mapa del recorrido: qué pasos ya están explicados y cuáles faltan. */
+.map { list-style: none; padding: 0; gap: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; counter-reset: none; }
+.map li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.55rem 0.9rem; border-top: 1px solid var(--line); font-size: 0.97rem; }
+.map li:first-child { border-top: 0; }
+.map .n { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); }
+.map .chip { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; border-radius: 999px; padding: 0.1rem 0.55rem; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.map li.done .chip { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.map li.todo .t { color: var(--muted); }
+.map a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 0.18em; }
+
+.step-label { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); letter-spacing: 0.04em; }
+figure { display: flex; flex-direction: column; gap: 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; min-width: 0; }
+figcaption { font-size: 0.9rem; color: var(--muted); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.pair > div { min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.pair .name { font-family: var(--font-display); font-weight: 600; font-size: 1rem; }
+.pair .name .tag { font-family: var(--font-mono); font-weight: 400; font-size: 0.75rem; margin-left: 0.35rem; }
+.tag.short { color: var(--short); } .tag.long { color: var(--long); }
+canvas { width: 100%; height: auto; display: block; border-radius: 4px; image-rendering: pixelated; }
+
+/* Tabla de una regla: ocho combinaciones de tres casillas y cómo queda la del medio. */
+.rule { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem 0.4rem; }
+.case { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.case .top, .case .bot { display: flex; gap: 2px; }
+.sq { width: 0.85rem; height: 0.85rem; border: 1px solid var(--muted); border-radius: 2px; background: var(--surface); }
+.sq.on { background: var(--cell); border-color: var(--cell); }
+.case .arrow { font-size: 0.7rem; line-height: 1; color: var(--muted); }
+
+.ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.93rem; }
+.ctrl label { font-weight: 600; }
+.ctrl input { font: inherit; font-family: var(--font-mono); font-size: 0.92rem; flex: 1 1 11rem; min-width: 0; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+button { font: inherit; font-size: 0.9rem; font-weight: 600; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); }
+button.quiet { background: transparent; color: var(--accent); border-color: var(--line); font-family: var(--font-mono); font-weight: 500; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.result { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.93rem; }
+.result .head { font-weight: 600; }
+.result .head.short { color: var(--short); } .result .head.long { color: var(--long); }
+.result canvas { height: 0.9rem; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+blockquote { border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+blockquote .en { font-style: italic; }
+blockquote .src { font-size: 0.88rem; color: var(--muted); }
+blockquote a, footer a { color: var(--accent); text-underline-offset: 0.15em; }
+.yours { border: 1px dashed var(--accent); border-radius: 10px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; background: var(--surface); }
+.yours .eyebrow { color: var(--accent); }
+.yours q { font-style: italic; }
+.next { font-family: var(--font-mono); font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.9rem; }
+footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; }
+@media (max-width: 560px) {
+  .pair { grid-template-columns: 1fr; }
+  .map li { grid-template-columns: 2rem minmax(0, 1fr); }
+  .map .chip { grid-column: 2; justify-self: start; }
+}
+</style>
+
+<div class="page">
+
+<header>
+  <div class="eyebrow">Explicación paso a paso · se arma mientras la charlamos</div>
+  <h1>¿Cómo se mide si una IA descubre?</h1>
+  <p class="lead">La propuesta de punta a punta, un paso por vez. Cada paso se apoya en el anterior, así que conviene leerla en orden.</p>
+  <p class="status"><b>Es una propuesta para decidir.</b> No se construyó ni se corrió nada todavía.</p>
+</header>
+
+<section aria-labelledby="map-h">
+  <h2 id="map-h">El recorrido</h2>
+  <ol class="map">
+    <li class="done"><span class="n">0</span><span class="t"><a href="#paso-0">Qué queremos medir</a></span><span class="chip">explicado</span></li>
+    <li class="todo"><span class="n">1</span><span class="t">De dónde salen los mundos</span><span class="chip">por venir</span></li>
+    <li class="todo"><span class="n">2</span><span class="t">La verdad: correr la regla</span><span class="chip">por venir</span></li>
+    <li class="todo"><span class="n">3</span><span class="t">Qué entrega la IA</span><span class="chip">por venir</span></li>
+    <li class="todo"><span class="n">4</span><span class="t">Cómo contesta</span><span class="chip">por venir</span></li>
+    <li class="todo"><span class="n">5</span><span class="t">Cómo se puntúa</span><span class="chip">por venir</span></li>
+    <li class="todo"><span class="n">6</span><span class="t">Qué mundos se eligen</span><span class="chip">por venir</span></li>
+    <li class="todo"><span class="n">7</span><span class="t">Qué se concluye</span><span class="chip">por venir</span></li>
+  </ol>
+</section>
+
+<section id="paso-0" aria-labelledby="p0-h">
+  <div class="step-label">PASO 0</div>
+  <h2 id="p0-h">Qué queremos medir</h2>
+
+  <p>La pregunta del proyecto es si una IA puede descubrir algo. La forma obvia de averiguarlo es tomarle un examen con preguntas cuya respuesta ya conocemos.</p>
+  <p>Ahí está el problema. Si la respuesta ya se conoce, está escrita en algún lado, y la IA pudo haberla leído durante su entrenamiento. Si contesta bien, no sabemos si la descubrió o si se acordó.</p>
+  <p>Entonces el examen necesita dos cosas que parecen pelearse:</p>
+  <ul>
+    <li>Preguntas que <b>nadie</b> sepa contestar todavía, para que no haya nada que recordar.</li>
+    <li>Una forma de <b>comprobar</b> la respuesta sin confiar en nadie: ni en un experto, ni en otra IA que haga de juez.</li>
+  </ul>
+  <p>Si nadie sabe la respuesta, ¿cómo la comprobamos? El lugar donde las dos cosas conviven lo da Stephen Wolfram, un físico que estudia hace cuarenta años mundos de reglas muy simples.</p>
+
+  <h3>El mundo de juguete</h3>
+  <p>Es una fila de casillas, cada una blanca o negra. El tiempo avanza de a pasos. En cada paso todas las casillas cambian a la vez, y cada una mira solo tres cosas: su propio color y el de sus dos vecinas.</p>
+  <p>Como cada una de esas tres casillas es blanca o negra, hay 8 combinaciones posibles. La <b>regla</b> es una tabla que dice, para cada combinación, de qué color queda la casilla del medio en el paso siguiente. Toda la física de este mundo son esas 8 líneas.</p>
+  <figure>
+    <div class="pair">
+      <div><span class="name">Regla A</span><div class="rule" id="rule-a" role="img" aria-label="Tabla de la regla A: la casilla del medio queda siempre del color de su vecina de la izquierda"></div></div>
+      <div><span class="name">Regla 30</span><div class="rule" id="rule-30" role="img" aria-label="Tabla de la regla 30: ocho combinaciones de tres casillas y el color que resulta"></div></div>
+    </div>
+    <figcaption>Arriba de cada flecha, tres casillas de un paso. Abajo, cómo queda la del medio en el paso siguiente. La regla A copia siempre a la vecina de la izquierda. La regla 30 parece igual de inocente.</figcaption>
+  </figure>
+  <p>Si aplicamos la regla una y otra vez, y dibujamos cada paso como una fila nueva debajo de la anterior, se ve la historia entera del mundo.</p>
+  <figure>
+    <div class="pair">
+      <div><span class="name">Regla A</span><canvas id="st-a" width="484" height="280" role="img" aria-label="Historia de la regla A: franjas diagonales que se corren hacia la derecha"></canvas></div>
+      <div><span class="name">Regla 30</span><canvas id="st-30" width="484" height="280" role="img" aria-label="Historia de la regla 30: un triángulo que crece desde una casilla y por dentro parece al azar"></canvas></div>
+    </div>
+    <figcaption>Cada fila es un paso, y el tiempo baja. La regla A arranca de una fila al azar; la regla 30, de una sola casilla negra.</figcaption>
+  </figure>
+
+  <h3>El atajo</h3>
+  <p>Ahora la pregunta: <b>¿cómo está la fila en el paso un millón?</b></p>
+  <p>Con la regla A no hace falta hacer el millón de pasos. Cada paso corre todo un lugar a la derecha, así que en el paso un millón la fila es la del comienzo corrida un millón de lugares. Sale con una cuenta. Eso es un <b>atajo</b>: saber el futuro sin recorrer todos los pasos.</p>
+  <p>Con la regla 30 nadie conoce un atajo. La única forma conocida de saber cómo está en el paso un millón es calcular, uno por uno, todos los pasos anteriores. Wolfram llama a esto <b>irreducibilidad computacional</b>: el cálculo no se puede acortar, y para saber el resultado hay que hacerlo entero.</p>
+  <figure>
+    <div class="ctrl">
+      <label for="t-in">Paso:</label>
+      <input id="t-in" type="text" inputmode="numeric" value="1000" aria-describedby="t-help">
+      <button id="t-go" type="button">Calcular</button>
+    </div>
+    <div class="ctrl" role="group" aria-label="Pasos de ejemplo">
+      <button class="quiet" type="button" data-t="100">100</button>
+      <button class="quiet" type="button" data-t="3000">3.000</button>
+      <button class="quiet" type="button" data-t="1000000">1.000.000</button>
+      <button class="quiet" type="button" data-t="1000000000000000000">10¹⁸</button>
+    </div>
+    <div class="pair">
+      <div class="result" aria-live="polite">
+        <span class="head short">Regla A</span>
+        <span id="out-a"></span>
+        <canvas id="row-a" width="484" height="14" role="img" aria-label="La fila de la regla A en el paso pedido, en la misma ventana del dibujo de arriba"></canvas>
+      </div>
+      <div class="result" aria-live="polite">
+        <span class="head long">Regla 30</span>
+        <span id="out-30"></span>
+        <canvas id="row-30" width="484" height="14" role="img" aria-label="La fila de la regla 30 en el paso pedido, cuando se pudo calcular"></canvas>
+      </div>
+    </div>
+    <figcaption id="t-help">La página hace las cuentas ahora, en tu compu. La regla A contesta cualquier paso al instante, hasta el 10¹⁸. La regla 30 hay que correrla, y el trabajo crece muy rápido con el paso pedido. Con programas más finos se gana velocidad, pero hasta hoy nadie sabe cómo evitar recorrer los pasos.</figcaption>
+  </figure>
+
+  <h3>Descubrir es encontrar un atajo</h3>
+  <p>Wolfram agrega algo importante: aun dentro de los mundos irreducibles, como la regla 30, aparecen partes o aspectos que sí tienen atajo. Los llama <b>bolsillos de reducibilidad</b>. Y para él, hacer ciencia es justamente encontrar esos bolsillos.</p>
+  <blockquote>
+    <p class="en">“Whenever there’s overall computational irreducibility, there are also an infinite number of pockets of computational reducibility. In other words, there are always certain aspects of a system about which things can be said using limited computational effort. And these are what we typically concentrate on in ‘doing science’.”</p>
+    <p>Siempre que hay irreducibilidad, hay también infinitos bolsillos de reducibilidad: aspectos del sistema sobre los que se puede decir algo con poco cálculo. Y eso es lo que solemos llamar hacer ciencia.</p>
+    <p class="src">Stephen Wolfram, <a href="https://writings.stephenwolfram.com/2024/03/can-ai-solve-science/">“Can AI Solve Science?”</a>, 2024.</p>
+  </blockquote>
+  <p>De ahí sale la definición que usamos: <b>descubrir es encontrar un atajo que nadie tenía.</b></p>
+
+  <h3>Por qué esto sirve para medir</h3>
+  <p>Volvamos a las dos cosas que necesitaba el examen.</p>
+  <ul>
+    <li><b>Que nadie sepa la respuesta.</b> Hay tantísimas reglas posibles que casi ninguna la miró nunca una persona. Si una IA le encuentra un atajo a una de esas, no lo pudo haber leído en ningún lado. Esto es el paso 1.</li>
+    <li><b>Que se pueda comprobar sin confiar en nadie.</b> La verdad siempre se puede calcular: alcanza con correr la regla paso a paso. Cuesta, pero nosotros podemos pagar ese costo una vez, con tiempo y máquinas. Si la IA dice "encontré un atajo", comparamos lo que predice su atajo con lo que da correr la regla. Es una cuenta, y nadie opina.</li>
+  </ul>
+
+  <div class="yours">
+    <div class="eyebrow">Tu idea, para comparar</div>
+    <p><q>Podemos crear juegos arbitrarios y dejarlos evolucionar… y darle al agente la capacidad que quiera pero se lo evalúa por el programa más chico o eficiente que comprima más info… entonces hacemos comparaciones entre los resultados en muchos distintos pasos y comparamos si lo cumplen / si son parecidos.</q></p>
+    <p>Arranca igual que esto: mundos con reglas que se dejan correr, y una IA que tiene que resumir lo que pasa en un programa. En cada paso que sigue marco en qué coincidimos y en qué no.</p>
+  </div>
+
+  <p class="next">Sigue: paso 1, de dónde salen los mundos.</p>
+</section>
+
+<footer>Fuente de esta página: <code>docs/discovery-explainer.html</code> en el repo essence-of-discovery. Última actualización: 5 de diciembre de 2026.</footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var W = 121, H = 70, HALF = 60;          // ventana de casillas: de -60 a 60
+  var LIMIT = 4000;                        // hasta acá la regla 30 se corre de verdad en la página
+
+  function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  // Fila de comienzo de la regla A: un color "al azar" fijo para cada casilla, aunque esté lejísimos.
+  function h32(a) { a = Math.imul(a ^ (a >>> 16), 0x7feb352d); a = Math.imul(a ^ (a >>> 15), 0x846ca68b); a ^= a >>> 16; return a >>> 0; }
+  function startA(xBig) { return (h32(Number(BigInt.asUintN(32, xBig)) ^ 0x9e3779b9) >>> 11) & 1; }
+  // Regla A en el paso t: la fila del comienzo corrida t lugares a la derecha (el atajo).
+  function rowA(tBig) { var r = new Uint8Array(W); for (var i = 0; i < W; i++) r[i] = startA(BigInt(i - HALF) - tBig); return r; }
+
+  // Regla 30: la casilla queda negra según "izquierda XOR (medio OR derecha)". Se corre paso por paso.
+  function run30(T, keepRows) {
+    var n = 2 * T + 3, c = T + 1, row = new Uint8Array(n), next = new Uint8Array(n), rows = [], cells = 0;
+    row[c] = 1;
+    if (keepRows) rows.push(windowOf(row, c));
+    for (var t = 1; t <= T; t++) {
+      var lo = c - t, hi = c + t;
+      for (var x = lo; x <= hi; x++) next[x] = row[x - 1] ^ (row[x] | row[x + 1]);
+      cells += hi - lo + 1;
+      var tmp = row; row = next; next = tmp;
+      if (keepRows) rows.push(windowOf(row, c));
+    }
+    return { row: windowOf(row, c), rows: rows, cells: cells };
+  }
+  function windowOf(row, c) { var r = new Uint8Array(W); for (var i = 0; i < W; i++) { var x = c - HALF + i; r[i] = x >= 0 && x < row.length ? row[x] : 0; } return r; }
+
+  // ---------- tablas de las reglas ----------
+  function drawRule(id, out) {
+    var box = document.getElementById(id), html = "";
+    for (var k = 7; k >= 0; k--) {
+      var l = (k >> 2) & 1, m = (k >> 1) & 1, r = k & 1;
+      html += '<div class="case"><div class="top">' + sq(l) + sq(m) + sq(r) + '</div><span class="arrow" aria-hidden="true">↓</span><div class="bot">' + sq(out(l, m, r)) + "</div></div>";
+    }
+    box.innerHTML = html;
+  }
+  function sq(v) { return '<span class="sq' + (v ? " on" : "") + '"></span>'; }
+  drawRule("rule-a", function (l) { return l; });
+  drawRule("rule-30", function (l, m, r) { return l ^ (m | r); });
+
+  // ---------- dibujos ----------
+  function paint(canvas, rows) {
+    var g = canvas.getContext("2d"), cw = canvas.width / W, ch = canvas.height / rows.length;
+    g.fillStyle = token("--surface"); g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = token("--cell");
+    for (var y = 0; y < rows.length; y++) for (var x = 0; x < W; x++) if (rows[y][x]) g.fillRect(x * cw, y * ch, Math.ceil(cw), Math.ceil(ch));
+  }
+  function clearStrip(canvas) {
+    var g = canvas.getContext("2d");
+    g.fillStyle = token("--paper"); g.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  var histA = [], hist30 = run30(H - 1, true).rows;
+  for (var t = 0; t < H; t++) histA.push(rowA(BigInt(t)));
+
+  // ---------- números ----------
+  function dots(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function sci(x) {
+    if (x < 1e6) return dots(String(Math.round(x)));
+    var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
+    var sup = String(e).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]; });
+    return m.toFixed(1).replace(".", ",") + " × 10" + sup;
+  }
+  function human(ms) {
+    var s = ms / 1000;
+    if (s < 1) return Math.max(1, Math.round(ms)) + " milisegundos";
+    if (s < 120) return Math.round(s) + " segundos";
+    if (s < 7200) return Math.round(s / 60) + " minutos";
+    if (s < 172800) return Math.round(s / 3600) + " horas";
+    if (s < 3.156e7 * 2) return Math.round(s / 86400) + " días";
+    var years = s / 3.156e7;
+    if (years < 1e6) return dots(String(Math.round(years))) + " años";
+    var universe = 1.38e10;
+    if (years > universe) return sci(years) + " años (la edad del universo es 1,4 × 10¹⁰)";
+    return sci(years) + " años";
+  }
+  function parseT(text) {
+    var s = text.replace(/[.\s,_]/g, "");
+    if (/^10\^\d{1,2}$/.test(s)) return 10n ** BigInt(s.split("^")[1]);
+    if (!/^\d{1,30}$/.test(s)) return null;
+    return BigInt(s);
+  }
+
+  var rate = null;   // casillas por milisegundo que esta compu calcula con la regla 30
+  var last = { a: null, r30: null };
+  function compute() {
+    var input = document.getElementById("t-in"), T = parseT(input.value);
+    var outA = document.getElementById("out-a"), out30 = document.getElementById("out-30");
+    if (T === null) {
+      outA.textContent = "Escribí un número entero, por ejemplo 1000000 o 10^18.";
+      out30.textContent = ""; last.a = null; last.r30 = null; redrawStrips(); return;
+    }
+    var shown = dots(T.toString());
+    var t0 = performance.now(), ra = rowA(T), msA = performance.now() - t0;
+    last.a = ra;
+    outA.innerHTML = "Paso <span class=\"num\">" + shown + "</span>: una cuenta, la fila del comienzo corrida <span class=\"num\">" + shown + "</span> lugares. Tardó menos de " + Math.max(1, Math.ceil(msA)) + " ms.";
+
+    if (T <= BigInt(LIMIT)) {
+      var n = Number(T), t1 = performance.now(), res = run30(n, false), ms = performance.now() - t1;
+      if (res.cells > 200000 && ms > 0) rate = res.cells / ms;
+      last.r30 = res.row;
+      out30.innerHTML = "Paso <span class=\"num\">" + shown + "</span>: calculé los " + shown + " pasos uno por uno, <span class=\"num\">" + dots(String(res.cells)) + "</span> casillas. Tardó " + human(Math.max(ms, 1)) + ".";
+    } else {
+      if (rate === null) { var tb = performance.now(), rb = run30(2000, false); rate = rb.cells / Math.max(performance.now() - tb, 1); }
+      var Tn = Number(T), cells = Tn * Tn + 2 * Tn;
+      last.r30 = null;
+      out30.innerHTML = "Paso <span class=\"num\">" + shown + "</span>: no lo corro. Habría que calcular unas <span class=\"num\">" + sci(cells) + "</span> casillas, porque cada paso suma una casilla de cada lado. A la velocidad de esta compu serían unos " + human(cells / rate) + ".";
+    }
+    redrawStrips();
+  }
+  function redrawStrips() {
+    var a = document.getElementById("row-a"), b = document.getElementById("row-30");
+    if (last.a) paint(a, [last.a]); else clearStrip(a);
+    if (last.r30) paint(b, [last.r30]); else clearStrip(b);
+  }
+  function redraw() { paint(document.getElementById("st-a"), histA); paint(document.getElementById("st-30"), hist30); redrawStrips(); }
+
+  document.getElementById("t-go").addEventListener("click", compute);
+  document.getElementById("t-in").addEventListener("keydown", function (e) { if (e.key === "Enter") compute(); });
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-t]"), function (b) {
+    b.addEventListener("click", function () { document.getElementById("t-in").value = dots(b.getAttribute("data-t")); compute(); });
+  });
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", redraw);
+  }
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  redraw();
+  compute();
+})();
+</script>

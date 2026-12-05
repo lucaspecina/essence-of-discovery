@@ -14,7 +14,8 @@ tenía. Y medirlo con cuentas, sin que otra IA haga de juez.
 
 ## Para entender de qué se trata
 
-La sección "En cinco líneas" de la [propuesta vigente](research/proposals/2026-11-16-shortcuts-in-sampled-worlds.md).
+La [explicación paso a paso](docs/discovery-explainer.html) (una página con figuras; se va completando de a un
+paso), o la sección "En cinco líneas" de la [propuesta vigente](research/proposals/2026-11-16-shortcuts-in-sampled-worlds.md).
 
 ## Los juegos anteriores
 
@@ -32,7 +33,7 @@ En la raíz va solo lo oficial. Abajo, cada cosa en su lugar:
 ```
 games/<game>/    el juego: su código y cómo se juega (games/shared/: lo que usan todos)
 experiments/     cada corrida: reglas, resultados crudos, lectura
-docs/            lo oficial y vigente: lessons-learned, decisions/
+docs/            lo oficial y vigente: discovery-explainer, lessons-learned, decisions/
 research/        material de trabajo: proposals, readings, notes, reviews, legacy/ (lo viejo, congelado)
 CLAUDE.md        reglas para las sesiones de trabajo con IA
 ```
