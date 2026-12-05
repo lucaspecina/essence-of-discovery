@@ -1,12 +1,14 @@
+<!-- Copia del documento editable «Guía de los atajos» (Claude Docs), exportada el 2026-12-05 antes de borrarlo. Enfoque viejo (atajo plantado y disfrazado). Las 3 imágenes no se exportaron. -->
+
 # Guía de los atajos
 
-> Copia pública de la guía. Lucas la edita y comenta en un Claude Doc privado; este archivo se actualiza
-> desde ahí (última copia: 15-nov-2026). El detalle y las críticas están en la
-> [propuesta](../research/proposals/2026-11-15-discovery-as-finding-a-shortcut.md).
+Nov 15, 2026 · @Lucas Pecina
 
 **Es una propuesta en diseño. Todavía no se corrió nada con una IA.**
 
 Esta guía cuenta qué queremos investigar, paso a paso y sin jerga. Cada paso prepara el siguiente: conviene leerla en orden. Al final están las fuentes, de dónde sale cada idea y quién hizo algo parecido.
+
+Podés editarla acá mismo, o dejar comentarios con preguntas y sugerencias.
 
 ## 1. Dos maneras de abrir un candado
 
@@ -71,7 +73,7 @@ A la IA le damos un sistema parecido a la semana, pero menos conocido: una fila 
 4. **Entrega su respuesta**, y dice cuán segura está.
 5. **La corregimos contra la respuesta exacta.** Es una cuenta: ninguna IA hace de juez.
 
-![Una partida en cuatro pasos: recibe, experimenta, entrega, se corrige](figures/round.png)
+&#91;image: Una partida en cuatro pasos: recibe, experimenta, entrega, se corrige\]
 
 La computadora chica es como darle a alguien tiempo para contar hasta el día 500, y preguntarle por el día un trillón. Contando no llega. **Solo llega si encuentra el atajo.** No hay término medio: sin atajo es imposible, con atajo es fácil.
 
@@ -95,7 +97,7 @@ Pero si la regla es "la semana se repite cada 7", cualquiera ve el atajo. Sería
 
 Con 5 dibujitos hay pocas maneras de disfrazar. Con 7 hay muchas más. **El disfraz es la forma de agrandar el candado.**
 
-![Dos sistemas simples, uno con atajo y otro sin atajo conocido; y los mismos puntos vistos desde dos ángulos](figures/shortcuts.png)
+&#91;image: Dos sistemas simples, uno con atajo y otro sin atajo conocido; y los mismos puntos vistos desde dos ángulos\]
 
 En la figura, arriba: dos sistemas con reglas igual de simples. El de la izquierda se ordena solo y tiene atajo. Para el de la derecha nadie encontró uno en cuarenta años. Abajo, lo que hace un disfraz: los mismos puntos parecen puro azar mirados de frente, y son 15 láminas ordenadas mirados desde el ángulo justo.
 
@@ -114,7 +116,7 @@ Entonces miramos a la IA al lado del buscador a ciegas:
 - Si su esfuerzo **sube igual que el del buscador**, está haciendo lo mismo que él, solo que más rápido. **Busca.**
 - Si su esfuerzo **casi no sube**, algo le está ahorrando el camino. **Ve.**
 
-![Esquema: el esfuerzo de un buscador a ciegas sube con el pajar; el de una IA que ve casi no sube](figures/haystack.png)
+&#91;image: Esquema: el esfuerzo de un buscador a ciegas sube con el pajar; el de una IA que ve casi no sube\]
 
 El gráfico es un esquema de lo que se mediría. No son datos: todavía no se corrió nada.
 
@@ -199,31 +201,6 @@ De todos leí el resumen oficial; de tres abrí partes del texto. Ninguno está 
 
 **En limpio.** No es "nadie pensó en esto". Es **"nadie lo midió limpio"**: sin IA de juez, con juegos armados por nosotros, con el atajo plantado. Y las trampas: de eso no apareció nada.
 
-### Para leer: lo esencial
-
-**De dónde sale la idea**
-
-- [Wolfram, charla en la cumbre de ARC](https://www.youtube.com/watch?v=kdaGkpIUZyY): descubrir es encontrar atajos.
-- [Wolfram, "Can AI Solve Science?"](https://writings.stephenwolfram.com/2024/03/can-ai-solve-science/): la misma idea, escrita.
-- [Zenil y otros, 2011](https://arxiv.org/abs/1104.3421): nuestro experimento, antes de que existieran estas IAs.
-
-**La discusión: ¿las IAs dan el salto?**
-
-- Zahavy, "LLMs can't jump" (ICML 2026): dice que no. Falta conseguir el enlace.
-- [Balani y Panda, "LLMs Don't Pay for the Jump"](https://arxiv.org/abs/2608.14397): para cambiar de idea, equivocarse tiene que costar.
-- [ARC-AGI-3](https://arcprize.org/arc-agi/3): juegos sin instrucciones; de menos de 1% a 81% en ocho meses.
-
-**Los que prueban algo muy cercano**
-
-- [DeepMind, atajos en máquinas de juguete](https://arxiv.org/abs/2610.22603): el más parecido.
-- ["¿Creatividad o fuerza bruta?"](https://arxiv.org/abs/2505.10844): nuestra misma pregunta, con otra IA de juez.
-- ["¿Más tokens es racional?"](https://arxiv.org/abs/2602.10329): agranda las opciones y mira la estrategia.
-- [AlgoTune](https://arxiv.org/abs/2507.15887): los modelos ajustan, pero no encuentran ideas nuevas.
-
-**Sobre cómo medir**
-
-- ["La ilusión de pensar"](https://arxiv.org/abs/2506.06941): el esfuerzo baja cuando el modelo se rinde.
-
 ## 14. El plan
 
 | Paso | Qué | Cuánto | Estado |
@@ -253,16 +230,8 @@ El costo del paso 2 no está medido. A ojo son decenas de dólares. Por eso prim
 - **Trampa**: dibujo que se repite mucho tiempo y después cambia.
 - **Juego salvaje**: regla elegida al azar, donde nadie sabe si hay atajo.
 
-**Otra forma de decirlo: dos reglas.** La **regla de generación** dice cómo avanza el sistema un paso; es simple y la IA la ve entera. La **regla de resultado** dice qué pasa lejos sin recorrer los pasos; es lo que la IA tiene que encontrar, y es lo que acá llamamos atajo. Antes, en WAGER, lo escondido era la regla de generación y la IA tenía que adivinarla mirando datos. Ahora lo escondido es la regla de resultado. Más en [De WAGER a jump-ahead](from-wager-to-jump-ahead.md).
-
 ## 17. Qué está decidido y qué falta
 
 **Decidido el 15 de noviembre de 2026:** la línea vive en un repo nuevo y público, `essence-of-discovery`. El primer juego se llama `jump-ahead`, por la frase de Wolfram ("can we jump ahead?").
 
 **Falta:** tu OK a los pasos 1 y 2 del plan, y con qué tope de gasto.
-
----
-
-*Figuras: [`figures/make_shortcuts_figure.py`](figures/make_shortcuts_figure.py) y
-[`figures/make_guide_figures.py`](figures/make_guide_figures.py). Cuentas de los ejemplos:
-[`games/jump_ahead/verify_examples.py`](../games/jump_ahead/verify_examples.py).*

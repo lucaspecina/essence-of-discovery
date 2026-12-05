@@ -9,7 +9,8 @@ contra la respuesta exacta, sin ninguna IA de juez. Sin atajo es imposible; con 
 atajo en pajares cada vez más grandes y se mira cuánto crece su esfuerzo, contra un buscador a ciegas.
 También cuántas veces cree ver un atajo que no está (mundos sin atajo y trampas).
 
-La explicación completa, con figuras, está en la [guía](../../docs/guide.md).
+La explicación completa estaba en la guía de ese momento, hoy archivada en
+[`research/legacy/superseded/`](../../research/legacy/superseded/2026-11-15-shortcuts-guide-doc.md).
 
 ## Estado (15-nov-2026)
 
@@ -42,9 +43,8 @@ paso un trillón salen en milisegundos.
 La fila del juego 2 sí vuelve a repetirse, pero recién en el paso 375.299.968.947.541 (calculado con la regla
 de resultado; el script lo comprueba). A mil millones de pasos por segundo serían 4,3 días contando.
 
-Los dos juegos se pueden tocar en una página: <https://claude.ai/artifact/1w2gYRZUJRW8Wk27LtxsaM> (enlace
-privado de Lucas; su fuente es [`docs/first-two-games.html`](../../docs/first-two-games.html)). Lucas puede
-editar el texto ahí mismo: si la página cambia, hay que traer la versión nueva al repo.
+La página interactiva de los dos juegos se borró el 5-dic-2026 por vieja; su fuente quedó en
+[`research/legacy/superseded/`](../../research/legacy/superseded/2026-11-16-first-two-games.html).
 
 **Primera prueba con IAs (16-nov-2026):** 29 partidas con `gpt-6-astra`, `gpt-5.4` y `claude-opus-4-6`.
 Resultado: esconder un sistema conocido cambiándole los nombres no le esconde nada al mejor modelo

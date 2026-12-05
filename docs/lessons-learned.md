@@ -12,7 +12,7 @@ Lo que dejaron las etapas anteriores y sigue valiendo acá. Una página; el deta
 3. **La esencia** (desde septiembre de 2026): juegos mínimos que aíslen una sola cosa.
 
 Qué cambió exactamente entre WAGER y el juego de ahora está en
-[De WAGER a jump-ahead](from-wager-to-jump-ahead.md).
+[De WAGER a jump-ahead](../research/legacy/superseded/2026-11-15-from-wager-to-jump-ahead.md) (archivado).
 
 ## El método que se queda
 

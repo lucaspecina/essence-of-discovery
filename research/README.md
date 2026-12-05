@@ -12,7 +12,7 @@ Material de trabajo: lo que leemos, pensamos y discutimos. **No es lo oficial**;
 | `theory/` | Marcos y definiciones |
 | `notes/` | Notas de trabajo y de dirección |
 | `reviews/` | Opiniones externas (Codex, GPT Astra) |
-| `legacy/` | Lo traído del repo anterior, congelado |
+| `legacy/` | Lo traído del repo anterior, congelado; en `legacy/superseded/`, lo de este repo que quedó viejo |
 
 Nombre de archivo: `AAAA-MM-DD-short-name.md`. El contenido va en castellano. Las carpetas se crean cuando
 aparece el primer documento de ese tipo.
@@ -49,6 +49,14 @@ pruebas puntuales de WAGER.
 - [Traspaso del 15-nov-2026](notes/2026-11-15-handoff.md) — dónde estamos y qué espera a Lucas.
 - [Hallazgos del 15 y 16 de noviembre](notes/2026-11-16-findings-drawn-worlds-small-gap.md) — lo que aprendimos probando de verdad: si el patrón lo dibujamos en la regla, se lee de vuelta; elegir el patrón y tener un hueco grande se pelean; la forma de medir "programa contra realidad" funciona. Con apoyo, límites y preguntas abiertas.
 - [Juegos con un programa diseñado debajo](notes/2026-11-16-designed-programs-idea.md) — idea guardada tras la primera prueba: elegir nosotros el fenómeno, reglas a la vista, fenómenos que todavía no ocurrieron. Sin probar.
+
+## legacy/superseded
+
+Lo de este repo que quedó viejo, archivado el 5-dic-2026. No se edita.
+
+- [Guía de los atajos](legacy/superseded/2026-11-15-shortcuts-guide-doc.md) — la primera guía en llano (atajo plantado y disfrazado, "¿lo ve o lo busca?"), copia del documento editable antes de borrarlo. Sus figuras, en [`guide-figures/`](legacy/superseded/guide-figures/).
+- [Los dos primeros juegos](legacy/superseded/2026-11-16-first-two-games.html) — fuente de la página interactiva de `jump-ahead`, ya borrada.
+- [De WAGER a jump-ahead](legacy/superseded/2026-11-15-from-wager-to-jump-ahead.md) — qué cambió al pasar de WAGER al primer juego.
 
 ## legacy/readings
 

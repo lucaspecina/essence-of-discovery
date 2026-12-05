@@ -11,7 +11,7 @@ PROPUESTA — NADA DE ESTO ESTÁ DECIDIDO NI CONSTRUIDO.**
 > Este documento responde las cuatro cosas. Regla anti-recencia: la cumbre es una lectura más; se pesa
 > contra todo lo anterior, no lo reemplaza.
 
-![Arriba: la regla 90 tiene atajo y la regla 30 no (que se sepa). Abajo: la misma nube de puntos, mirada de dos maneras.](../../docs/figures/shortcuts.png)
+![Arriba: la regla 90 tiene atajo y la regla 30 no (que se sepa). Abajo: la misma nube de puntos, mirada de dos maneras.](../legacy/superseded/guide-figures/shortcuts.png)
 
 ## 0. En diez líneas
 
